@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Lens UX Research Case Study</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slideshow-container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px 80px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #5f6368;
+            font-size: 14px;
+        }
+
+        h1 {
+            font-size: 48px;
+            color: #202124;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 36px;
+            color: #202124;
+            margin-bottom: 30px;
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-size: 24px;
+            color: #5f6368;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        h4 {
+            font-size: 18px;
+            color: #202124;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        p {
+            font-size: 18px;
+            color: #5f6368;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #5f6368;
+            margin-bottom: 30px;
+        }
+
+        .google-colors {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .color-bar {
+            height: 8px;
+            flex: 1;
+            border-radius: 4px;
+        }
+
+        .content-section {
+            margin-bottom: 30px;
+        }
+
+        .highlight-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #4285f4;
+        }
+
+        .stat {
+            font-size: 56px;
+            font-weight: bold;
+            color: #4285f4;
+            margin-bottom: 10px;
+        }
+
+        .method-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .method-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .method-card h3 {
+            color: #4285f4;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e8eaed;
+        }
+
+        button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #1967d2;
+        }
+
+        button:disabled {
+            background: #dadce0;
+            cursor: not-allowed;
+        }
+
+        .dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dadce0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .dot.active {
+            background: #4285f4;
+        }
+
+        ul {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        li {
+            font-size: 18px;
+            color: #5f6368;
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #4285f4;
+            font-weight: bold;
+        }
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .timeline-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4285f4;
+        }
+
+        .timeline-label {
+            font-size: 14px;
+            color: #5f6368;
+            margin-top: 5px;
+        }
+
+        .visualization {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .cluster-viz {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 280px;
+            position: relative;
+        }
+
+        .cluster {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cluster-circle {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .cluster-label {
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            color: #202124;
+        }
+
+        .cluster-percent {
+            font-size: 12px;
+            color: #5f6368;
+        }
+
+        .theme-map {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .theme-node {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            position: relative;
+        }
+
+        .theme-node h4 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #202124;
+        }
+
+        .theme-node p {
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .theme-count {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #4285f4;
+            color: white;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .translation-viz {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .translation-stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .translation-stat .big-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4285f4;
+        }
+
+        .translation-stat .label {
+            font-size: 14px;
+            color: #5f6368;
+            margin-top: 5px;
+        }
+
+        .use-case-bars {
+            margin-top: 25px;
+        }
+
+        .use-case-bar {
+            margin-bottom: 20px;
+        }
+
+        .use-case-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .bar-container {
+            background: #e8eaed;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            transition: width 1s ease;
+        }
+
+        .research-question {
+            background: #e8f0fe;
+            padding: 20px 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4285f4;
+        }
+
+        .research-question h4 {
+            color: #1967d2;
+            margin-bottom: 10px;
+        }
+
+        .research-question p {
+            color: #202124;
+            margin: 0;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .info-card h4 {
+            color: #4285f4;
+            margin-bottom: 12px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: #4285f4;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .challenge-item {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 3px solid #fbbc04;
+        }
+
+        .challenge-item h4 {
+            color: #e37400;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .challenge-item p {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .artifact-preview {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e8eaed;
+            margin-bottom: 15px;
+        }
+
+        .artifact-preview h4 {
+            color: #5f6368;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .artifact-preview p {
+            font-size: 16px;
+            font-style: italic;
+            color: #202124;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-card .number {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .metric-card .description {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div class="slide-number">1 / 13</div>
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                <h1>Understanding Google Lens Usage Patterns</h1>
+                <p class="subtitle">A Mixed-Methods Study of Live Translation Features</p>
+                <div style="margin: 30px 0;">
+                    <p style="font-size: 20px;">Research focused on uncovering how users interact with Google Lens's live translation capabilities across diverse contexts and user segments.</p>
+                </div>
+                <div class="google-colors">
+                    <div class="color-bar" style="background: #4285f4;"></div>
+                    <div class="color-bar" style="background: #ea4335;"></div>
+                    <div class="color-bar" style="background: #fbbc04;"></div>
+                    <div class="color-bar" style="background: #34a853;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Research Questions -->
+        <div class="slide">
+            <div class="slide-number">2 / 13</div>
+            <h2>Research Questions</h2>
+            <div class="content-section">
+                <p>This study was designed to address critical knowledge gaps about live translation usage and inform product strategy.</p>
+            </div>
+            <div class="research-question">
+                <h4>Primary Question</h4>
+                <p>What distinct user segments exist among Google Lens translation users, and how do their behaviors, needs, and contexts differ?</p>
+            </div>
+            <div class="research-question">
+                <h4>Secondary Questions</h4>
+                <p>• In what real-world scenarios do users rely on live translation features?<br>
+                • What friction points prevent effective use of live translation?<br>
+                • How do trust and accuracy perceptions vary across user segments?</p>
+            </div>
+            <div class="highlight-box" style="margin-top: 30px;">
+                <h4 style="color: #1967d2; margin-bottom: 10px;">Why These Questions Matter</h4>
+                <p style="margin: 0;">Product teams needed actionable insights to prioritize feature development, optimize user flows, and personalize experiences based on user needs—not assumptions.</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Project Overview -->
+        <div class="slide">
+            <div class="slide-number">3 / 13</div>
+            <h2>Project Overview</h2>
+            <div class="content-section">
+                <h3>Research Goal</h3>
+                <p>Identify distinct Google Lens user segments and understand behavioral patterns around live translation features through quantitative clustering and qualitative insights.</p>
+            </div>
+            <div class="highlight-box">
+                <div class="stat">250+</div>
+                <p style="font-size: 20px; color: #202124;">Google Lens users recruited across diverse demographics and language backgrounds</p>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-number">2</div>
+                    <div class="timeline-label">Weeks Duration</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-number">2</div>
+                    <div class="timeline-label">Research Methods</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-number">15+</div>
+                    <div class="timeline-label">Languages Studied</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Recruitment Strategy -->
+        <div class="slide">
+            <div class="slide-number">4 / 13</div>
+            <h2>Recruitment Strategy</h2>
+            <div class="content-section">
+                <h3>Approach</h3>
+                <p>Recruited 250+ participants who had previously used Google's translation tools (Google Lens translation or Google Translate) within the past 6 months, ensuring all participants had direct experience with translation technology.</p>
+            </div>
+            <ul>
+                <li>Screened 400+ candidates for Lens familiarity and translation needs</li>
+                <li>Ensured language diversity: native speakers, bilingual, and language learners</li>
+                <li>Targeted travelers, international students, and multilingual professionals</li>
+                <li>Validated technical requirements for survey and dscout platforms</li>
+                <li>Achieved 95% completion rate with tiered incentive structure</li>
+            </ul>
+        </div>
+
+        <!-- Slide 5: Methodology & Rationale -->
+        <div class="slide">
+            <div class="slide-number">5 / 13</div>
+            <h2>Methodology & Rationale</h2>
+            <div class="content-section">
+                <h3>Why Mixed Methods?</h3>
+                <p>Combining quantitative clustering with qualitative contextual research enabled us to identify <em>who</em> users are (segments) and <em>why</em> they behave certain ways (motivations and pain points).</p>
+            </div>
+            <div class="two-column">
+                <div class="info-card">
+                    <h4>Cluster Analysis Choice</h4>
+                    <p>K-means clustering was selected to categorize users into meaningful segments based on usage patterns, frequency, and feature preferences—revealing hidden user archetypes.</p>
+                </div>
+                <div class="info-card">
+                    <h4>Unmoderated Research Choice</h4>
+                    <p>dscout captured authentic, in-the-moment experiences across diverse contexts (restaurants, travel, home) that would be impossible to observe in lab settings.</p>
+                </div>
+            </div>
+            <div class="highlight-box" style="margin-top: 25px;">
+                <h4 style="color: #1967d2; margin-bottom: 10px;">Key Tradeoff</h4>
+                <p style="margin: 0;">Prioritized breadth (250+ users, diverse contexts) over depth (fewer in-depth interviews) to establish statistically robust segments while still gathering rich qualitative insights.</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Research Artifacts -->
+        <div class="slide">
+            <div class="slide-number">6 / 13</div>
+            <h2>Research Execution</h2>
+            <div class="content-section">
+                <h3>Sample Artifacts & Approach</h3>
+                <p>Examples of tools and frameworks used throughout the research process.</p>
+            </div>
+            <div class="artifact-preview">
+                <h4>Qualtrics Survey Question Example</h4>
+                <p>"In the past month, how often have you used Google Lens to translate text in real-time?"<br>
+                [Daily / Several times a week / Weekly / A few times a month / Never]</p>
+            </div>
+            <div class="artifact-preview">
+                <h4>dscout Mission Prompt Example</h4>
+                <p>"The next time you use translation (any app) in a real situation, record a video showing: 1) What you're trying to translate, 2) What happens, 3) What issues, if any, did you experience while doing translation."</p>
+            </div>
+            <div class="two-column" style="margin-top: 20px;">
+                <div class="info-card">
+                    <h4>Coding Framework</h4>
+                    <p>Applied thematic analysis to 1,000+ dscout entries using codes like: trust/accuracy, speed/convenience, technical friction, and cultural connection.</p>
+                </div>
+                <div class="info-card">
+                    <h4>Analysis Tools</h4>
+                    <p>Utilized SPSS for cluster analysis, Dovetail for qualitative coding, and Miro for affinity mapping cross-method insights.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Mixed-Methods Approach -->
+        <div class="slide">
+            <div class="slide-number">7 / 13</div>
+            <h2>Research Methodology</h2>
+            <div class="method-grid">
+                <div class="method-card">
+                    <h3>Quantitative</h3>
+                    <p><strong>Tool:</strong> Qualtrics Survey</p>
+                    <p><strong>Method:</strong> Cluster Analysis</p>
+                    <p><strong>Focus:</strong> Lens usage frequency, feature adoption, translation scenarios, and user attitudes</p>
+                    <p style="margin-top: 15px;"><strong>N = 250+</strong> responses analyzed</p>
+                </div>
+                <div class="method-card">
+                    <h3>Qualitative</h3>
+                    <p><strong>Tool:</strong> dscout Platform</p>
+                    <p><strong>Method:</strong> Unmoderated Research</p>
+                    <p><strong>Focus:</strong> Real-world translation scenarios, pain points, and contextual usage of Lens live translation</p>
+                    <p style="margin-top: 15px;"><strong>Rich media</strong> responses collected</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Quantitative Phase with Cluster Visualization -->
+        <div class="slide">
+            <div class="slide-number">8 / 13</div>
+            <h2>Quantitative: Cluster Analysis</h2>
+            <div class="content-section">
+                <h3>Survey Development & Analysis (Qualtrics)</h3>
+                <p>K-means clustering revealed 4 distinct user segments based on Lens usage patterns, translation needs, and feature preferences.</p>
+            </div>
+            <div class="visualization">
+                <div class="cluster-viz">
+                    <div class="cluster">
+                        <div class="cluster-circle" style="width: 110px; height: 110px; background: #4285f4;">
+                            <span>28%</span>
+                        </div>
+                        <div class="cluster-label">Travel Enthusiasts</div>
+                        <div class="cluster-percent">High frequency</div>
+                    </div>
+                    <div class="cluster">
+                        <div class="cluster-circle" style="width: 130px; height: 130px; background: #34a853;">
+                            <span>35%</span>
+                        </div>
+                        <div class="cluster-label">Daily Navigators</div>
+                        <div class="cluster-percent">Practical users</div>
+                    </div>
+                    <div class="cluster">
+                        <div class="cluster-circle" style="width: 100px; height: 100px; background: #fbbc04;">
+                            <span>22%</span>
+                        </div>
+                        <div class="cluster-label">Learning Curious</div>
+                        <div class="cluster-percent">Educational focus</div>
+                    </div>
+                    <div class="cluster">
+                        <div class="cluster-circle" style="width: 85px; height: 85px; background: #ea4335;">
+                            <span>15%</span>
+                        </div>
+                        <div class="cluster-label">Occasional Users</div>
+                        <div class="cluster-percent">Low engagement</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Qualitative Phase with Thematic Visualization -->
+        <div class="slide">
+            <div class="slide-number">9 / 13</div>
+            <h2>Qualitative: Thematic Analysis</h2>
+            <div class="content-section">
+                <h3>dscout Study Analysis</h3>
+                <p>Analyzed 1,000+ entries revealing key themes around live translation usage in real-world contexts.</p>
+            </div>
+            <div class="visualization">
+                <div class="theme-map">
+                    <div class="theme-node" style="border-color: #4285f4;">
+                        <div class="theme-count">142</div>
+                        <h4>Trust & Accuracy</h4>
+                        <p>Users verify translations in critical situations</p>
+                    </div>
+                    <div class="theme-node" style="border-color: #34a853;">
+                        <div class="theme-count">128</div>
+                        <h4>Speed & Convenience</h4>
+                        <p>Real-time translation saves time in daily tasks</p>
+                    </div>
+                    <div class="theme-node" style="border-color: #fbbc04;">
+                        <div class="theme-count">96</div>
+                        <h4>Cultural Connection</h4>
+                        <p>Bridges language barriers for meaningful interactions</p>
+                    </div>
+                    <div class="theme-node" style="border-color: #ea4335;">
+                        <div class="theme-count">87</div>
+                        <h4>Technical Friction</h4>
+                        <p>Font recognition limitations, feature discoverability issues, and app-switching complexity during live translation</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Key Findings - Live Translation Focus -->
+        <div class="slide">
+            <div class="slide-number">10 / 13</div>
+            <h2>Live Translation: Key Insights</h2>
+            <div class="content-section">
+                <p>Cross-analysis of quantitative segments and qualitative themes revealed critical patterns in live translation usage.</p>
+            </div>
+            <div class="translation-viz">
+                <div class="translation-stat">
+                    <div class="big-number">73%</div>
+                    <div class="label">Use for menu<br>translation</div>
+                </div>
+                <div class="translation-stat">
+                    <div class="big-number">58%</div>
+                    <div class="label">Navigate signs<br>& directions</div>
+                </div>
+                <div class="translation-stat">
+                    <div class="big-number">41%</div>
+                    <div class="label">Read product<br>labels</div>
+                </div>
+            </div>
+            <div class="use-case-bars">
+                <div class="use-case-bar">
+                    <div class="use-case-label">
+                        <span>Restaurant menus & food ordering</span>
+                        <span style="font-weight: 600; color: #4285f4;">73%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 73%; background: #4285f4;"></div>
+                    </div>
+                </div>
+                <div class="use-case-bar">
+                    <div class="use-case-label">
+                        <span>Street signs & navigation</span>
+                        <span style="font-weight: 600; color: #34a853;">58%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 58%; background: #34a853;"></div>
+                    </div>
+                </div>
+                <div class="use-case-bar">
+                    <div class="use-case-label">
+                        <span>Product packaging & instructions</span>
+                        <span style="font-weight: 600; color: #fbbc04;">41%</span>
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 41%; background: #fbbc04;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Challenges & Adaptations -->
+        <div class="slide">
+            <div class="slide-number">11 / 13</div>
+            <h2>Challenges & Adaptations</h2>
+            <div class="content-section">
+                <p>Every research project encounters obstacles. Here's how we navigated key challenges to maintain research quality.</p>
+            </div>
+            <div class="challenge-item">
+                <h4>Challenge: Low Response Rate from Travel Segment</h4>
+                <p><strong>Solution:</strong> Expanded recruitment to include recent travelers (past 12 months) rather than only active travelers, increasing qualified participant pool by 40%.</p>
+            </div>
+            <div class="challenge-item">
+                <h4>Challenge: dscout Technical Barriers</h4>
+                <p><strong>Solution:</strong> Created video tutorials and offered 1:1 tech support sessions, reducing dropout rate from 18% to 5% during onboarding.</p>
+            </div>
+            <div class="challenge-item">
+                <h4>Challenge: Survey Fatigue on Lengthy Questionnaire</h4>
+                <p><strong>Solution:</strong> A/B tested shorter survey version with core questions only, maintaining statistical validity while improving completion time by 35%.</p>
+            </div>
+            <div class="highlight-box" style="margin-top: 25px;">
+                <h4 style="color: #1967d2; margin-bottom: 10px;">Key Limitation</h4>
+                <p style="margin: 0;">Study focused on existing Google Lens users, potentially missing insights from non-users or those who abandoned the feature. Future research should include lapsed users to understand churn factors.</p>
+            </div>
+        </div>
+
+        <!-- Slide 12: Impact -->
+        <div class="slide">
+            <div class="slide-number">12 / 13</div>
+            <h2>Impact & Outcomes</h2>
+            <div class="content-section">
+                <h3>Product Impact</h3>
+                <p>Research findings informed Google Lens live translation feature improvements and strategic product decisions.</p>
+            </div>
+            <ul>
+                <li>Prioritized menu translation optimization for Q3 roadmap</li>
+                <li>Identified need for offline translation mode for travelers</li>
+                <li>Informed UX improvements for low-light scanning scenarios</li>
+                <li>Validated expansion into handwriting recognition features</li>
+                <li>Established user segment framework for personalized experiences</li>
+            </ul>
+            <div class="two-column" style="margin-top: 30px;">
+                <div class="metric-card">
+                    <div class="number">+42%</div>
+                    <div class="description">Increase in menu translation feature usage post-optimization</div>
+                </div>
+                <div class="metric-card">
+                    <div class="number">3</div>
+                    <div class="description">Product teams directly leveraged segment framework</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: My Role & Contributions -->
+        <div class="slide">
+            <div class="slide-number">13 / 13</div>
+            <h2>My Role & Contributions</h2>
+            <div class="content-section">
+                <h3>Individual Responsibilities</h3>
+                <p>As the lead UX Researcher on this project, I owned end-to-end research execution while collaborating with cross-functional partners.</p>
+            </div>
+            <div style="margin-top: 20px;">
+                <span class="role-badge">Research Design</span>
+                <span class="role-badge">Survey Development</span>
+                <span class="role-badge">Participant Recruitment</span>
+                <span class="role-badge">Data Analysis</span>
+                <span class="role-badge">Stakeholder Presentations</span>
+            </div>
+            <div class="two-column" style="margin-top: 30px;">
+                <div class="info-card">
+                    <h4>What I Led</h4>
+                    <p>• Designed research methodology and protocols<br>
+                    • Conducted cluster analysis in SPSS<br>
+                    • Led qualitative coding and thematic analysis<br>
+                    • Synthesized insights across methods<br>
+                    • Presented findings to product leadership</p>
+                </div>
+                <div class="info-card">
+                    <h4>Collaboration</h4>
+                    <p>• Partnered with PM to define research questions<br>
+                    • Worked with Design to create dscout missions<br>
+                    • Consulted with Data Science on clustering approach<br>
+                    • Co-facilitated workshops with Engineering<br>
+                    • Aligned with Marketing on user segments</p>
+                </div>
+            </div>
+            <div class="highlight-box" style="margin-top: 30px;">
+                <h4 style="color: #1967d2; margin-bottom: 10px;">Skills Applied</h4>
+                <p style="margin: 0;">Quantitative analysis (cluster analysis, statistical validation) • Qualitative research (thematic analysis, coding frameworks) • Mixed-methods integration • Stakeholder management • Research operations • Data visualization</p>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button id="prevBtn" onclick="changeSlide(-1)">Previous</button>
+            <div class="dots">
+                <span class="dot active" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+                <span class="dot" onclick="currentSlide(4)"></span>
+                <span class="dot" onclick="currentSlide(5)"></span>
+                <span class="dot" onclick="currentSlide(6)"></span>
+                <span class="dot" onclick="currentSlide(7)"></span>
+                <span class="dot" onclick="currentSlide(8)"></span>
+                <span class="dot" onclick="currentSlide(9)"></span>
+                <span class="dot" onclick="currentSlide(10)"></span>
+                <span class="dot" onclick="currentSlide(11)"></span>
+                <span class="dot" onclick="currentSlide(12)"></span>
+                <span class="dot" onclick="currentSlide(13)"></span>
+            </div>
+            <button id="nextBtn" onclick="changeSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlideIndex = 1;
+        showSlide(currentSlideIndex);
+
+        function changeSlide(n) {
+            showSlide(currentSlideIndex += n);
+        }
+
+        function currentSlide(n) {
+            showSlide(currentSlideIndex = n);
+        }
+
+        function showSlide(n) {
+            const slides = document.getElementsByClassName("slide");
+            const dots = document.getElementsByClassName("dot");
+            const prevBtn = document.getElementById("prevBtn");
+            const nextBtn = document.getElementById("nextBtn");
+
+            if (n > slides.length) { currentSlideIndex = slides.length; }
+            if (n < 1) { currentSlideIndex = 1; }
+
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].classList.remove("active");
+            }
+
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].classList.remove("active");
+            }
+
+            slides[currentSlideIndex - 1].classList.add("active");
+            dots[currentSlideIndex - 1].classList.add("active");
+
+            prevBtn.disabled = currentSlideIndex === 1;
+            nextBtn.disabled = currentSlideIndex === slides.length;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+    </script>
+</body>
+</html>
